@@ -1,0 +1,312 @@
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relationship Red Flags</title>
+    <script src="https://cdn.jsdelivr.net/npm/react@18.0.0/umd/react.development.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-dom@18.0.0/umd/react-dom.development.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"></link>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f8f9fa;
+        }
+        .category-card {
+            transition: transform 0.3s ease;
+        }
+        .category-card:hover {
+            transform: translateY(-5px);
+        }
+        .flag-item {
+            transition: all 0.3s ease;
+        }
+        .flag-details {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+        }
+        .flag-details.open {
+            max-height: 200px;
+        }
+        @keyframes hueShift {
+            0% { filter: hue-rotate(0deg); }
+            50% { filter: hue-rotate(180deg); }
+            100% { filter: hue-rotate(360deg); }
+        }
+        .hue-animation {
+            animation: hueShift 2s ease infinite;
+        }
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 5px rgba(255, 255, 255, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(255, 255, 255, 0.8), 0 0 30px rgba(255, 255, 255, 0.6); }
+        }
+        .glow-effect {
+            animation: glow 2s ease infinite;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const App = () => {
+            const [activeCategory, setActiveCategory] = React.useState(null);
+            const [expandedFlags, setExpandedFlags] = React.useState({});
+            
+            const categories = [
+                {
+                    title: "🗣️ Communication & Conflict",
+                    flags: [
+                        { id: 1, text: "Stonewalling: Shutting down conversations, refusing to talk." },
+                        { id: 2, text: "Gaslighting: Denying reality (\"You\'re crazy,\" \"That never happened\")." },
+                        { id: 3, text: "Constant Criticism: Focusing only on flaws, rarely acknowledging strengths." },
+                        { id: 4, text: "Defensiveness: Never taking responsibility; always blaming others." },
+                        { id: 5, text: "Contempt: Mockery, sarcasm, eye-rolling, name-calling." },
+                        { id: 6, text: "Avoidance: Refusing to discuss important topics or emotions." },
+                        { id: 7, text: "Yelling/Intimidation: Using volume or anger to dominate." },
+                        { id: 8, text: "Passive-Aggression: Sarcastic comments, silent treatment, backhanded compliments." },
+                        { id: 9, text: "Lies/Omissions: Deliberate deception or withholding information." },
+                        { id: 10, text: "Inability to Apologize Sincerely: Excuses instead of remorse." }
+                    ]
+                },
+                {
+                    title: "💔 Trust & Honesty",
+                    flags: [
+                        { id: 11, text: "Secrets: Hiding friendships, activities, or finances." },
+                        { id: 12, text: "Cheating (Emotional/Physical): Breaking agreements about exclusivity." },
+                        { id: 13, text: "Jealousy Without Cause: Accusations without evidence, demanding access to phones/social media." },
+                        { id: 14, text: "Checking Your Phone/Email Without Permission: Violating privacy." },
+                        { id: 15, text: "Breaking Promises Consistently: \"I\'ll change\" but nothing improves." },
+                        { id: 16, text: "Financial Deception: Hidden debts, secret accounts, pressuring you to pay their bills." },
+                        { id: 17, text: "Inconsistency: Stories don\'t match; unreliable in commitments." },
+                        { id: 18, text: "Gossiping About You: Sharing private details with others negatively." }
+                    ]
+                },
+                {
+                    title: "⚖️ Respect & Boundaries",
+                    flags: [
+                        { id: 19, text: "Dismissing Your Feelings: \"You\'re too sensitive,\" \"Stop overreacting.\"" },
+                        { id: 20, text: "Ignoring Your Needs: Prioritizing theirs constantly without compromise." },
+                        { id: 21, text: "Mocking Your Interests/Hobbies: Disrespecting things important to you." },
+                        { id: 22, text: "Pressuring You Sexually: Guilt-tripping, coercion, ignoring \"no.\"" },
+                        { id: 23, text: "Disrespecting Your Time: Being chronically late, canceling plans last minute." },
+                        { id: 24, text: "Talking Over You: Not listening, interrupting constantly." },
+                        { id: 25, text: "Public Embarrassment: Insulting or undermining you in front of others." },
+                        { id: 26, text: "Disregarding Your Opinions: \"Your ideas don\'t matter.\"" },
+                        { id: 27, text: "Touching Without Consent: Unwanted physical contact." }
+                    ]
+                },
+                {
+                    title: "🔒 Control & Manipulation",
+                    flags: [
+                        { id: 28, text: "Isolation: Discouraging time with friends/family, moving you away from support." },
+                        { id: 29, text: "Monitoring Your Activities: Demanding constant updates on your whereabouts." },
+                        { id: 30, text: "Dictating Your Appearance: Criticizing clothes, weight, hairstyle." },
+                        { id: 31, text: "Controlling Finances: Taking your money, restricting access to funds." },
+                        { id: 32, text: "Threats: Implied or explicit threats of harm (to you, themselves, possessions)." },
+                        { id: 33, text: "Guilt-Tripping: \"If you loved me, you\'d...\" or playing the victim." },
+                        { id: 34, text: "Love Bombing: Intense flattery/gifts early on to manipulate." },
+                        { id: 35, text: "Ultimatums: \"Do X or I\'ll leave/break up with you.\"" },
+                        { id: 36, text: "Sabotage: Undermining your goals, relationships, or opportunities." }
+                    ]
+                },
+                {
+                    title: "😢 Emotional Health & Maturity",
+                    flags: [
+                        { id: 37, text: "Blaming Others for Their Problems: No accountability for actions/consequences." },
+                        { id: 38, text: "Unresolved Past Trauma: Using past pain as an excuse for current hurtful behavior." },
+                        { id: 39, text: "Addiction Issues (Untreated): Alcohol/drug use impacting the relationship significantly." },
+                        { id: 40, text: "Narcissistic Traits: Grandiosity, lack of empathy, needing constant admiration." },
+                        { id: 41, text: "Emotional Volatility: Extreme mood swings; walking on eggshells." },
+                        { id: 42, text: "Playing the Victim: Always portraying themselves as wronged." },
+                        { id: 43, text: "Lack of Empathy: Unable to understand or care about your feelings/perspective." },
+                        { id: 44, text: "Immaturity: Childish tantrums, inability to handle adult responsibilities." },
+                        { id: 45, text: "Chronic Negativity/Pessimism: Constant complaining, draining energy." },
+                        { id: 46, text: "Inability to Handle Constructive Feedback: Reacting defensively instead of growing." }
+                    ]
+                },
+                {
+                    title: "❤️ Commitment & Future",
+                    flags: [
+                        { id: 47, text: "Avoiding Labels/Talking About the Future: Vague answers when asked about commitment." },
+                        { id: 48, text: "Keeping Options Open: Flirting with others or maintaining backup plans." },
+                        { id: 49, text: "Prioritizing Work/Friends Over You (Consistently): No effort to balance." },
+                        { id: 50, text: "Refusal to Meet Family/Friends: Delaying integration into your life." },
+                        { id: 51, text: "Discussing Breakups During Arguments: Threatening to end things impulsively." },
+                        { id: 52, text: "Not Investing in Shared Goals: Indifferent about building a life together." },
+                        { id: 53, text: "Living in the Past: Constantly comparing you to exes or dwelling on past mistakes." }
+                    ]
+                },
+                {
+                    title: "🧠 Mental & Physical Well-being",
+                    flags: [
+                        { id: 54, text: "Verbal Abuse: Insults, humiliation, degradation." },
+                        { id: 55, text: "Physical Aggression: Pushing, shoving, hitting (even \"playfully\" if unwanted)." },
+                        { id: 56, text: "Threats of Self-Harm/Suicide: Used as manipulation tool." },
+                        { id: 57, text: "Withholding Affection as Punishment: Silent treatment or cold shoulder." },
+                        { id: 58, text: "Extreme Jealousy: Accusing you of cheating without reason, checking your phone obsessively." },
+                        { id: 59, text: "Paranoia: Accusing you of things with no basis." },
+                        { id: 60, text: "Hoarding Grudges: Bringing up past conflicts repeatedly to hurt you." }
+                    ]
+                },
+                {
+                    title: "💻 Digital & Social Media Red Flags",
+                    flags: [
+                        { id: 61, text: "Demanding Passwords/Access: Controlling your online presence." },
+                        { id: 62, text: "Posting About You Negatively Online: Venting publicly instead of talking privately." },
+                        { id: 63, text: "Flirting/Inappropriate Contact Online: With exes or strangers." },
+                        { id: 64, text: "Deleting Messages/History: Hiding communication trails." },
+                        { id: 65, text: "Tagging/Posting About You Without Consent: Especially if negative." },
+                        { id: 66, text: "Comparing You to Others Online: Publicly or privately." }
+                    ]
+                },
+                {
+                    title: "👨‍👩‍👧‍👦 Family & Friends",
+                    flags: [
+                        { id: 67, text: "Bad-Mouthing Your Loved Ones: Trying to turn you against family/friends." },
+                        { id: 68, text: "Forcing You to Choose Sides: Between them and your family/friends." },
+                        { id: 69, text: "Disrespecting Your Family/Friends: Rude or dismissive towards people important to you." },
+                        { id: 70, text: "Not Getting Along With Your Kids (If Applicable): Dismissive or unkind." }
+                    ]
+                },
+                {
+                    title: "🛍️ Financial Irresponsibility",
+                    flags: [
+                        { id: 71, text: "Excessive Spending: Living beyond means, racking up debt." },
+                        { id: 72, text: "Refusing to Contribute Fairly: Not paying shared bills or expecting you to cover everything." },
+                        { id: 73, text: "Gambling/Addiction Spending: Wasting money on vices." },
+                        { id: 74, text: "Hiding Purchases/Debts: Secrecy around finances." },
+                        { id: 75, text: "Borrowing Money Repeatedly Without Repaying: Exploiting your generosity." }
+                    ]
+                },
+                {
+                    title: "🏠 Living Together Specific",
+                    flags: [
+                        { id: 76, text: "Not Pulling Weight Chores: Leaving all housework/cleaning to you." },
+                        { id: 77, text: "Disrespecting Your Space: Entering rooms without knocking, using belongings without permission." },
+                        { id: 78, text: "Messiness/Laziness: Creating an unpleasant living environment." },
+                        { id: 79, text: "Unreliable with Bills/Rent: Causing financial stress." }
+                    ]
+                },
+                {
+                    title: "🌈 Other Important Flags",
+                    flags: [
+                        { id: 80, text: "Rigidity: Inability to adapt or compromise on anything." },
+                        { id: 81, text: "Lack of Ambition: Chronic apathy towards growth or improvement." },
+                        { id: 82, text: "Different Core Values: Fundamental disagreements on religion, kids, lifestyle that aren't resolvable." },
+                        { id: 83, text: "Sexual Incompatibility (Unwillingness to Address): Ignoring your needs or desires." },
+                        { id: 84, text: "Chronic Lateness: Disrespect for your time." },
+                        { id: 85, text: "Poor Hygiene: Neglecting basic self-care affecting the relationship." },
+                        { id: 86, text: "Allergies to Pets/Kids (If Applicable): Unwillingness to accommodate." },
+                        { id: 87, text: "Refusal to Seek Help: When relationship problems are acknowledged but ignored." },
+                        { id: 88, text: "Using Children as Pawns: In arguments or custody situations (if applicable)." },
+                        { id: 89, text: "Cruelty to Animals: A strong indicator of potential violence." },
+                        { id: 90, text: "Enjoying Your Pain: Deriving satisfaction from seeing you upset." },
+                        { id: 91, text: "Lack of Personal Growth: Stagnant, unwilling to learn or improve." },
+                        { id: 92, text: "Chronic Procrastination: Affects shared responsibilities and reliability." },
+                        { id: 93, text: "Excessive Flirtation While in Relationship: Disrespectful boundary-crossing." },
+                        { id: 94, text: "Inability to Celebrate Your Successes: Jealousy or resentment instead of support." },
+                        { id: 95, text: "Making Jokes at Your Expense: Especially in public or about sensitive topics." },
+                        { id: 96, text: "Pressure to Change Who You Are: \"You\'d be perfect if you just...\"" },
+                        { id: 97, text: "Ghosting/Hot-Cold Behavior: Alternating between intense affection and withdrawal." },
+                        { id: 98, text: "Love-Bombing Followed by Devaluation: Classic cycle of abuse." },
+                        { id: 99, text: "Minimizing Your Accomplishments: \"That\'s not a big deal.\"" },
+                        { id: 100, text: "Feeling Drained, Anxious, or Unhappy More Than Happy: Your gut feeling is often the most accurate signal." }
+                    ]
+                }
+            ];
+
+            const toggleFlag = (flagId) => {
+                setExpandedFlags(prev => ({
+                    ...prev,
+                    [flagId]: !prev[flagId]
+                }));
+            };
+
+            const speakText = (text) => {
+                if ('speechSynthesis' in window) {
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.rate = 0.8;
+                    utterance.pitch = 1;
+                    utterance.volume = 1;
+                    
+                    // Get available voices
+                    const voices = speechSynthesis.getVoices();
+                    if (voices.length > 0) {
+                        utterance.voice = voices.find(voice => voice.lang.includes('en')) || voices[0];
+                    }
+                    
+                    speechSynthesis.speak(utterance);
+                } else {
+                    alert("Sorry, your browser doesn't support text-to-speech.");
+                }
+            };
+
+            return (
+                <div className="container mx-auto px-4 py-8">
+                    <header className="text-center mb-8">
+                        <h1 className="text-3xl font-bold text-gray-800 mb-2">Relationship Red Flags</h1>
+                        <p className="text-gray-600">
+                            Here's a comprehensive list of 100 common red flags in relationships, categorized for clarity. Remember: context matters — a single incident isn't always a dealbreaker, but consistent patterns warrant attention. Trust your instincts!
+                        </p>
+                    </header>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {categories.map((category, index) => (
+                            <div 
+                                key={index} 
+                                className={`category-card bg-white rounded-lg shadow-md p-6 cursor-pointer ${activeCategory === index ? 'ring-2 ring-blue-500' : ''}`}
+                                onClick={() => setActiveCategory(activeCategory === index ? null : index)}
+                            >
+                                <h2 className="text-xl font-semibold text-gray-800 mb-4">{category.title}</h2>
+                                <ul className="space-y-3">
+                                    {category.flags.map(flag => (
+                                        <li key={flag.id} className="border-b border-gray-100 pb-3">
+                                            <button 
+                                                className="flag-item w-full text-left flex justify-between items-center focus:outline-none"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    toggleFlag(flag.id);
+                                                    setTimeout(() => speakText(flag.text), 100);
+                                                }}
+                                            >
+                                                <span>{flag.id}. {flag.text.split(':')[0]}</span>
+                                                <i className={`fas fa-chevron-down transition-transform ${expandedFlags[flag.id] ? 'transform rotate-180' : ''}`}></i>
+                                            </button>
+                                            <div className={`flag-details mt-2 pl-4 ${expandedFlags[flag.id] ? 'open' : ''}`}>
+                                                <div className="flex space-x-4">
+                                                    <img 
+                                                        src={`https://picsum.photos/seed/${flag.id}/300/200.jpg`} 
+                                                        alt={`Red flag ${flag.id} illustration`} 
+                                                        className="w-1/3 h-32 object-cover rounded"
+                                                    />
+                                                    <div className="w-2/3">
+                                                        <p className="text-gray-700">{flag.text}</p>
+                                                        <p className="text-sm text-gray-500 mt-2">
+                                                            <strong>Impact:</strong> This behavior indicates a pattern of disrespect and poor communication that can erode trust and emotional safety in the relationship.
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        ))}
+                    </div>
+
+                    <footer className="mt-12 text-center text-gray-600">
+                        <p><strong>Remember:</strong> Healthy relationships are built on mutual respect, trust, open communication, support, and equality.</p>
+                        <p>If you consistently feel disrespected, unheard, unsafe, or unhappy, it's crucial to prioritize your well-being. Seek support from trusted friends, family, or a therapist. You deserve to be in a relationship where you feel valued and safe.</p>
+                    </footer>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
